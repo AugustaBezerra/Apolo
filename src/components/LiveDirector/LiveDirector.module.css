@@ -206,6 +206,7 @@
   color: #0F172A;
   display: flex;
   flex-direction: column;
+  min-height: 560px;
 }
 
 .cardHeaderApolo {
@@ -228,10 +229,10 @@
 }
 
 .cardContent {
-  padding: 20px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   flex: 1;
 }
 
@@ -240,6 +241,11 @@
   border: 1px solid #E2E8F0;
   border-radius: 8px;
   padding: 12px 14px;
+  min-height: 82px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
 }
 
 .blockLabel {
@@ -262,6 +268,7 @@
   font-size: 13.5px;
   line-height: 1.5;
   color: #1E293B;
+  word-break: break-word;
 }
 
 .alertaJuridiques {
@@ -270,6 +277,24 @@
   border-left: 4px solid #EF4444;
   border-radius: 8px;
   padding: 12px 14px;
+  min-height: 82px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
+}
+
+.clarezaOk {
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-left: 4px solid #16A34A;
+  border-radius: 8px;
+  padding: 12px 14px;
+  min-height: 82px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
 }
 
 .dicaOuro {
@@ -278,6 +303,11 @@
   border-left: 4px solid #F59E0B;
   border-radius: 8px;
   padding: 12px 14px;
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
 }
 
 /* Card do Asclépio (Medicina Pericial, Dúvidas do Chat) */
@@ -290,6 +320,7 @@
   color: #0F172A;
   display: flex;
   flex-direction: column;
+  min-height: 560px;
 }
 
 .cardHeaderAsclepio {
@@ -308,6 +339,11 @@
   border-left: 4px solid #10B981;
   border-radius: 8px;
   padding: 12px 14px;
+  min-height: 82px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
 }
 
 .armadilhaInss {
@@ -316,6 +352,11 @@
   border-left: 4px solid #F97316;
   border-radius: 8px;
   padding: 12px 14px;
+  min-height: 86px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
 }
 
 /* Ponto Eletrônico Manual da Karine */

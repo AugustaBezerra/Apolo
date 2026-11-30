@@ -16,7 +16,8 @@ import {
   Send,
   X,
   Play,
-  RotateCcw
+  RotateCcw,
+  CheckCircle2
 } from "lucide-react";
 
 interface CardApoloData {
@@ -67,6 +68,7 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
   const streamRef = useRef<MediaStream | null>(null);
   const loopIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const recognitionRef = useRef<any>(null);
+  const ultimoGatilhoRef = useRef<string | null>(null);
 
   // Cronômetro da Live
   useEffect(() => {
@@ -205,7 +207,8 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
           frame_b64: frameB64,
           audio_texto: speechTranscript || undefined,
           tempo_minutos: minutos,
-          topico_atual: topicoAtual
+          topico_atual: topicoAtual,
+          ultimo_gatilho: ultimoGatilhoRef.current || undefined
         })
       });
 
@@ -213,6 +216,9 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
         const dados = await resp.json();
         if (dados.apolo) {
           setApoloCard(dados.apolo);
+          if (dados.apolo.gatilho_engajamento) {
+            ultimoGatilhoRef.current = dados.apolo.gatilho_engajamento;
+          }
         }
         if (dados.asclepio) {
           setAsclepioCard(dados.asclepio);
@@ -381,8 +387,8 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
                 </div>
               </div>
 
-              {/* Alerta Anti-Juridiquês (se houver) */}
-              {apoloCard?.alerta_clareza && (
+              {/* Alerta Anti-Juridiquês (se houver) ou Confirmação de Didática */}
+              {apoloCard?.alerta_clareza ? (
                 <div className={styles.alertaJuridiques}>
                   <div className={`${styles.blockLabel} ${styles.labelAlert}`}>
                     <AlertTriangle size={13} />
@@ -390,6 +396,16 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
                   </div>
                   <div className={styles.blockText} style={{ fontWeight: 600 }}>
                     {apoloCard.alerta_clareza}
+                  </div>
+                </div>
+              ) : (
+                <div className={styles.clarezaOk}>
+                  <div className={`${styles.blockLabel} ${styles.labelGreen}`}>
+                    <CheckCircle2 size={13} />
+                    <span>Linguagem & Didática</span>
+                  </div>
+                  <div className={styles.blockText} style={{ color: "#065F46" }}>
+                    ✅ Linguagem 100% clara, popular e acessível no ar.
                   </div>
                 </div>
               )}
