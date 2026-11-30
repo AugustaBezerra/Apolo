@@ -18,6 +18,7 @@ interface SidebarProps {
   onNewConversation: () => void;
   onLogout: () => void;
   userName: string;
+  onAbrirDiretorLive?: () => void;
 }
 
 export default function Sidebar({
@@ -28,6 +29,7 @@ export default function Sidebar({
   onNewConversation,
   onLogout,
   userName,
+  onAbrirDiretorLive,
 }: SidebarProps) {
   const basePath = process.env.NODE_ENV === "production" ? "/Apolo" : "";
 
@@ -43,6 +45,34 @@ export default function Sidebar({
         </div>
         <span className={styles.sidebarTitulo}>Apolo</span>
       </div>
+
+      {/* Botão Diretor de Live (Apolo & Asclépio) */}
+      {onAbrirDiretorLive && (
+        <button
+          onClick={onAbrirDiretorLive}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            width: "100%",
+            padding: "10px 14px",
+            background: "linear-gradient(135deg, rgba(220, 38, 38, 0.25) 0%, rgba(185, 28, 28, 0.15) 100%)",
+            border: "1px solid rgba(239, 68, 68, 0.5)",
+            borderRadius: "8px",
+            color: "#FCA5A5",
+            fontSize: "13px",
+            fontWeight: 700,
+            cursor: "pointer",
+            marginBottom: "14px",
+            boxShadow: "0 2px 8px rgba(220, 38, 38, 0.2)",
+            transition: "all 0.2s"
+          }}
+          title="Abrir o Cockpit do Diretor de Live (Apolo & Asclépio)"
+        >
+          <span style={{ color: "#EF4444", fontSize: "14px" }}>●</span>
+          <span>🔴 Diretor de Live</span>
+        </button>
+      )}
 
       <div className={styles.secaoTitulo}>
         <MessageSquare size={13} />

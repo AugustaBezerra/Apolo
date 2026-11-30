@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import styles from "./ChatInterface.module.css";
 import Sidebar from "../Sidebar/Sidebar";
 import MessageBubble from "../MessageBubble/MessageBubble";
+import LiveDirector from "../LiveDirector/LiveDirector";
 import { Paperclip, Send, Settings, Sparkles } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -93,6 +94,7 @@ export default function ChatInterface({ user, onLogout }: ChatInterfaceProps) {
   const [inputTexto, setInputTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [uploadingLivro, setUploadingLivro] = useState(false);
+  const [modoDiretorLive, setModoDiretorLive] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -472,15 +474,25 @@ export default function ChatInterface({ user, onLogout }: ChatInterfaceProps) {
       <Sidebar
         conversations={conversations}
         activeConversationId={activeConvId}
-        onSelectConversation={(id) => setActiveConvId(id)}
+        onSelectConversation={(id) => {
+          setActiveConvId(id);
+          setModoDiretorLive(false);
+        }}
         onDeleteConversation={handleDeleteConversation}
-        onNewConversation={handleNovaConversa}
+        onNewConversation={() => {
+          handleNovaConversa();
+          setModoDiretorLive(false);
+        }}
         onLogout={onLogout}
         userName={user.name}
+        onAbrirDiretorLive={() => setModoDiretorLive(true)}
       />
 
-      {/* Área Central de Conversa */}
-      <main className={styles.mainChatArea}>
+      {modoDiretorLive ? (
+        <LiveDirector onVoltarParaChat={() => setModoDiretorLive(false)} />
+      ) : (
+        /* Área Central de Conversa */
+        <main className={styles.mainChatArea}>
         <div
           className={styles.chatBackground}
           style={{ backgroundImage: `url('${basePath}/arts/bg_chat_template_1.png')` }}
@@ -625,6 +637,7 @@ export default function ChatInterface({ user, onLogout }: ChatInterfaceProps) {
           </form>
         </div>
       </main>
+      )}
     </div>
   );
 }
