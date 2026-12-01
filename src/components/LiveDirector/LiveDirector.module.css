@@ -147,6 +147,51 @@
   background: rgba(255, 255, 255, 0.15);
 }
 
+.btnFreeze {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid #F59E0B;
+  color: #FDE68A;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnFreeze:hover {
+  background: rgba(245, 158, 11, 0.25);
+}
+
+.btnFrozen {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: #F59E0B;
+  border: 1px solid #D97706;
+  color: #000000;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.intervalSelect {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #F8FAFC;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
 /* Área Principal */
 .mainGrid {
   padding: 24px 28px;
@@ -206,7 +251,10 @@
   color: #0F172A;
   display: flex;
   flex-direction: column;
-  min-height: 560px;
+  height: 600px;
+  max-height: 600px;
+  min-height: 600px;
+  box-sizing: border-box;
 }
 
 .cardHeaderApolo {
@@ -217,6 +265,8 @@
   align-items: center;
   justify-content: space-between;
   border-bottom: 3px solid #D97706;
+  height: 52px;
+  box-sizing: border-box;
 }
 
 .cardTitle {
@@ -229,11 +279,25 @@
 }
 
 .cardContent {
-  padding: 18px 20px;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   flex: 1;
+  height: 548px;
+  max-height: 548px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.cardContent::-webkit-scrollbar {
+  width: 5px;
+}
+
+.cardContent::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
 }
 
 .sectionBlock {
@@ -320,7 +384,10 @@
   color: #0F172A;
   display: flex;
   flex-direction: column;
-  min-height: 560px;
+  height: 600px;
+  max-height: 600px;
+  min-height: 600px;
+  box-sizing: border-box;
 }
 
 .cardHeaderAsclepio {
@@ -331,6 +398,8 @@
   align-items: center;
   justify-content: space-between;
   border-bottom: 3px solid #10B981;
+  height: 52px;
+  box-sizing: border-box;
 }
 
 .duvidaSeguidor {

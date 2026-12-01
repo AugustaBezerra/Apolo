@@ -16,6 +16,7 @@ import {
   Send,
   X,
   Play,
+  Pause,
   RotateCcw,
   CheckCircle2
 } from "lucide-react";
@@ -83,6 +84,26 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
   useEffect(() => {
     timerSecondsRef.current = timerSeconds;
   }, [timerSeconds]);
+
+  // Controle de Pausa/Congelamento para Leitura Calma da Karine
+  const [isFrozen, setIsFrozen] = useState(false);
+  const isFrozenRef = useRef(false);
+  useEffect(() => {
+    isFrozenRef.current = isFrozen;
+  }, [isFrozen]);
+
+  // Ritmo de Atualização Ajustável (Padrão: 15s)
+  const [intervaloSegundos, setIntervaloSegundos] = useState(15);
+  const intervaloRef = useRef(15);
+  useEffect(() => {
+    intervaloRef.current = intervaloSegundos;
+    if (isTransmitting && loopIntervalRef.current) {
+      clearInterval(loopIntervalRef.current);
+      loopIntervalRef.current = setInterval(() => {
+        executarCicloAnalise();
+      }, intervaloSegundos * 1000);
+    }
+  }, [intervaloSegundos, isTransmitting]);
 
   // Cronômetro da Live
   useEffect(() => {
@@ -168,10 +189,10 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
         handleDesconectar();
       };
 
-      // Dispara o ciclo de análise a cada 6 segundos
+      // Dispara o ciclo de análise respeitando o ritmo configurado pela Karine (padrão: 15s)
       loopIntervalRef.current = setInterval(() => {
         executarCicloAnalise();
-      }, 6000);
+      }, intervaloRef.current * 1000);
 
       // Executa o primeiro ciclo imediatamente após 1.5s
       setTimeout(() => {
@@ -225,6 +246,11 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
 
   // Executa ciclo de análise multimodal no Cloud Run
   const executarCicloAnalise = async () => {
+    if (isFrozenRef.current) {
+      console.log("⏸️ Leitura congelada pela Karine. Ciclo de análise pausado.");
+      return;
+    }
+
     setAnalisando(true);
     const frameB64 = capturarFrameBase64();
     const minutos = Math.floor(timerSecondsRef.current / 60);
@@ -332,6 +358,32 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
         </div>
 
         <div className={styles.topBarRight}>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <span style={{ fontSize: "11px", color: "#CBD5E1", fontWeight: 600 }}>Ritmo:</span>
+            <select
+              value={intervaloSegundos}
+              onChange={(e) => setIntervaloSegundos(Number(e.target.value))}
+              className={styles.intervalSelect}
+              title="Tempo entre cada análise da IA"
+            >
+              <option value={10}>10s (Rápido)</option>
+              <option value={15}>15s (Ideal)</option>
+              <option value={25}>25s (Calmo)</option>
+              <option value={45}>45s (Longo)</option>
+            </select>
+          </div>
+
+          {isTransmitting && (
+            <button
+              onClick={() => setIsFrozen(!isFrozen)}
+              className={isFrozen ? styles.btnFrozen : styles.btnFreeze}
+              title={isFrozen ? "Clique para voltar a atualizar os cartões" : "Congela a tela para você ler com calma sem o texto mudar"}
+            >
+              {isFrozen ? <Play size={14} /> : <Pause size={14} />}
+              <span>{isFrozen ? "▶️ Retomar Leitura" : "⏸️ Congelar Leitura"}</span>
+            </button>
+          )}
+
           <button
             onClick={handleSimularPergunta}
             className={styles.btnSimular}
@@ -473,7 +525,27 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
                 <span>🩺</span>
                 <span>ASCLÉPIO • SUPORTE MÉDICO-PERICIAL AO VIVO</span>
               </div>
-              <span style={{ fontSize: "11px", color: "#A7F3D0" }}>Clínica CSOAM</span>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                {asclepioCard && (
+                  <button
+                    onClick={() => setAsclepioCard(null)}
+                    style={{
+                      background: "rgba(255,255,255,0.18)",
+                      border: "1px solid rgba(255,255,255,0.35)",
+                      color: "#A7F3D0",
+                      borderRadius: "6px",
+                      padding: "3px 8px",
+                      fontSize: "11px",
+                      fontWeight: 700,
+                      cursor: "pointer"
+                    }}
+                    title="Limpar dúvida já respondida e aguardar a próxima"
+                  >
+                    ✓ Dúvida Respondida
+                  </button>
+                )}
+                <span style={{ fontSize: "11px", color: "#A7F3D0" }}>Clínica CSOAM</span>
+              </div>
             </div>
 
             <div className={styles.cardContent}>
