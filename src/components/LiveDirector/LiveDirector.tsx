@@ -48,9 +48,7 @@ const CLOUD_RUN_API =
 export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
   const [isTransmitting, setIsTransmitting] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(0);
-  const [topicoAtual, setTopicoAtual] = useState(
-    "Hérnia de Disco, Coluna e Auxílio-Doença do INSS"
-  );
+  const [topicoAtual, setTopicoAtual] = useState("");
   const [analisando, setAnalisando] = useState(false);
   const [apoloCard, setApoloCard] = useState<CardApoloData | null>({
     status_ritmo: "Aguardando conexão da Tela 2 para iniciar a direção da live.",
@@ -69,6 +67,22 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
   const loopIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const recognitionRef = useRef<any>(null);
   const ultimoGatilhoRef = useRef<string | null>(null);
+
+  // Refs dinâmicos para evitar closure stale em setInterval
+  const topicoAtualRef = useRef(topicoAtual);
+  useEffect(() => {
+    topicoAtualRef.current = topicoAtual;
+  }, [topicoAtual]);
+
+  const speechTranscriptRef = useRef(speechTranscript);
+  useEffect(() => {
+    speechTranscriptRef.current = speechTranscript;
+  }, [speechTranscript]);
+
+  const timerSecondsRef = useRef(timerSeconds);
+  useEffect(() => {
+    timerSecondsRef.current = timerSeconds;
+  }, [timerSeconds]);
 
   // Cronômetro da Live
   useEffect(() => {
@@ -120,6 +134,14 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
     return `${pad(mins)}:${pad(secs)}`;
   };
 
+  // Garante que o stream de vídeo esteja conectado ao elemento <video>
+  useEffect(() => {
+    if (isTransmitting && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      videoRef.current.play().catch(console.warn);
+    }
+  }, [isTransmitting]);
+
   // Captura de Tela nativa (getDisplayMedia)
   const handleConectarTela = async () => {
     try {
@@ -129,10 +151,12 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
       });
 
       streamRef.current = displayStream;
+      setIsTransmitting(true);
+
       if (videoRef.current) {
         videoRef.current.srcObject = displayStream;
+        videoRef.current.play().catch(console.warn);
       }
-      setIsTransmitting(true);
 
       if (recognitionRef.current) {
         try {
@@ -146,12 +170,12 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
 
       // Dispara o ciclo de análise a cada 6 segundos
       loopIntervalRef.current = setInterval(() => {
-        executarCicloAnalise(displayStream);
+        executarCicloAnalise();
       }, 6000);
 
       // Executa o primeiro ciclo imediatamente após 1.5s
       setTimeout(() => {
-        executarCicloAnalise(displayStream);
+        executarCicloAnalise();
       }, 1500);
     } catch (err) {
       console.error("Usuário cancelou ou navegador bloqueou captura de tela:", err);
@@ -177,7 +201,11 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
 
   // Extrai frame da tela 2 em Base64
   const capturarFrameBase64 = (): string | null => {
-    if (!videoRef.current || !videoRef.current.videoWidth) return null;
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      console.warn("⚠️ [LiveDirector] Vídeo sem dimensões no momento:", video?.videoWidth);
+      return null;
+    }
     try {
       const canvas = document.createElement("canvas");
       // Resolução compacta para tráfego veloz (800x450)
@@ -185,8 +213,10 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
       canvas.height = 450;
       const ctx = canvas.getContext("2d");
       if (!ctx) return null;
-      ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL("image/jpeg", 0.65);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const b64 = canvas.toDataURL("image/jpeg", 0.65);
+      console.log("📸 [LiveDirector] Frame capturado com sucesso! Bytes:", b64.length);
+      return b64;
     } catch (e) {
       console.warn("Falha ao renderizar frame:", e);
       return null;
@@ -194,10 +224,12 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
   };
 
   // Executa ciclo de análise multimodal no Cloud Run
-  const executarCicloAnalise = async (stream?: MediaStream) => {
+  const executarCicloAnalise = async () => {
     setAnalisando(true);
     const frameB64 = capturarFrameBase64();
-    const minutos = Math.floor(timerSeconds / 60);
+    const minutos = Math.floor(timerSecondsRef.current / 60);
+    const topico = topicoAtualRef.current || "Perícia Médica e Benefícios do INSS";
+    const audio = speechTranscriptRef.current;
 
     try {
       const resp = await fetch(`${CLOUD_RUN_API}/apolo/live/analisar`, {
@@ -205,9 +237,9 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           frame_b64: frameB64,
-          audio_texto: speechTranscript || undefined,
+          audio_texto: audio || undefined,
           tempo_minutos: minutos,
-          topico_atual: topicoAtual,
+          topico_atual: topico,
           ultimo_gatilho: ultimoGatilhoRef.current || undefined
         })
       });
@@ -536,22 +568,23 @@ export default function LiveDirector({ onVoltarParaChat }: LiveDirectorProps) {
         </form>
       </main>
 
-      {/* Mini Monitor da Tela 2 (Aparece quando a tela está conectada) */}
-      {isTransmitting && (
-        <div className={styles.monitorBox}>
-          <div className={styles.monitorHeader}>
-            <span>👁️ MONITOR TELA 2</span>
-            <span style={{ fontSize: "10px", color: "#86EFAC" }}>6 FPS</span>
-          </div>
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            muted
-            className={styles.videoPreview}
-          />
+      {/* Mini Monitor da Tela 2 (Sempre no DOM para manter videoRef e stream ativos) */}
+      <div
+        className={styles.monitorBox}
+        style={{ display: isTransmitting ? "flex" : "none" }}
+      >
+        <div className={styles.monitorHeader}>
+          <span>👁️ MONITOR TELA 2</span>
+          <span style={{ fontSize: "10px", color: "#86EFAC" }}>AO VIVO</span>
         </div>
-      )}
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          className={styles.videoPreview}
+        />
+      </div>
     </div>
   );
 }
