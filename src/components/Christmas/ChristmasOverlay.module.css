@@ -1,0 +1,160 @@
+/* Camada de Neve e Efeitos de Natal (100% não-intrusiva) */
+.christmasContainer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -16px;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(186, 230, 253, 0.85);
+  user-select: none;
+  pointer-events: none;
+  animation-name: fallAndSway;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes fallAndSway {
+  0% {
+    transform: translateY(-10px) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(50vh) translateX(18px) rotate(180deg);
+  }
+  90% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(105vh) translateX(-12px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Pisca-pisca discreto no topo */
+.lightsBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 55;
+  padding: 0 12px;
+}
+
+.lightBulb {
+  width: 7px;
+  height: 10px;
+  border-radius: 50% 50% 60% 60%;
+  margin-top: 2px;
+  animation: twinkle 1.8s infinite alternate ease-in-out;
+}
+
+.bulbRed {
+  background: #ef4444;
+  box-shadow: 0 0 8px 2px rgba(239, 68, 68, 0.75);
+}
+.bulbGreen {
+  background: #22c55e;
+  box-shadow: 0 0 8px 2px rgba(34, 197, 94, 0.75);
+  animation-delay: 0.45s;
+}
+.bulbGold {
+  background: #facc15;
+  box-shadow: 0 0 8px 2px rgba(250, 204, 21, 0.75);
+  animation-delay: 0.9s;
+}
+.bulbBlue {
+  background: #38bdf8;
+  box-shadow: 0 0 8px 2px rgba(56, 189, 248, 0.75);
+  animation-delay: 1.35s;
+}
+
+@keyframes twinkle {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* Trenó do Papai Noel cruzando a tela de vez em quando */
+.sleighTrack {
+  position: fixed;
+  top: 72px;
+  left: -140px;
+  font-size: 22px;
+  pointer-events: none;
+  z-index: 52;
+  white-space: nowrap;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+  animation: flySleigh 28s linear infinite;
+}
+
+@keyframes flySleigh {
+  0% {
+    transform: translateX(0) translateY(0px);
+    opacity: 0;
+  }
+  3% {
+    opacity: 0.95;
+  }
+  20% {
+    transform: translateX(65vw) translateY(-12px);
+    opacity: 0.95;
+  }
+  32% {
+    transform: translateX(120vw) translateY(4px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(120vw) translateY(4px);
+    opacity: 0;
+  }
+}
+
+/* Gorro de Papai Noel no Avatar */
+.santaHat {
+  position: absolute;
+  top: -11px;
+  right: -6px;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  transform: rotate(16deg);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+  z-index: 5;
+}
+
+/* Neve acumulada em cima da barra de input */
+.snowCapWrapper {
+  position: relative;
+  width: 100%;
+}
+
+.snowCapSvg {
+  position: absolute;
+  top: -13px;
+  left: 16px;
+  right: 16px;
+  width: calc(100% - 32px);
+  height: 16px;
+  pointer-events: none;
+  z-index: 4;
+  filter: drop-shadow(0 2px 3px rgba(148, 163, 184, 0.35));
+}

@@ -5,7 +5,8 @@ import styles from "./ChatInterface.module.css";
 import Sidebar from "../Sidebar/Sidebar";
 import MessageBubble from "../MessageBubble/MessageBubble";
 import LiveDirector from "../LiveDirector/LiveDirector";
-import { Paperclip, Send, Settings, Sparkles } from "lucide-react";
+import ChristmasOverlay, { SantaHat, SnowCap } from "../Christmas/ChristmasOverlay";
+import { Paperclip, Send, Settings, Snowflake, Sparkles } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 const CLOUD_RUN_API_URL =
@@ -95,6 +96,7 @@ export default function ChatInterface({ user, onLogout }: ChatInterfaceProps) {
   const [enviando, setEnviando] = useState(false);
   const [uploadingLivro, setUploadingLivro] = useState(false);
   const [modoDiretorLive, setModoDiretorLive] = useState(false);
+  const [modoNatal, setModoNatal] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -470,6 +472,7 @@ export default function ChatInterface({ user, onLogout }: ChatInterfaceProps) {
 
   return (
     <div className={styles.chatLayout}>
+      <ChristmasOverlay enabled={modoNatal} />
       {/* Sidebar de Histórico com CSS Modules */}
       <Sidebar
         conversations={conversations}
@@ -501,12 +504,13 @@ export default function ChatInterface({ user, onLogout }: ChatInterfaceProps) {
         {/* Top Header */}
         <header className={styles.chatHeader}>
           <div className={styles.headerLeft}>
-            <div className={styles.avatarHeader}>
+            <div className={styles.avatarHeader} style={{ position: "relative" }}>
               <img
                 src={`${basePath}/arts/apolo_avatar.png`}
                 alt="Apolo"
                 className={styles.avatarHeaderImg}
               />
+              {modoNatal && <SantaHat />}
             </div>
             <div className={styles.infoApolo}>
               <h2>Apolo</h2>
@@ -518,6 +522,17 @@ export default function ChatInterface({ user, onLogout }: ChatInterfaceProps) {
           </div>
 
           <div className={styles.headerActions}>
+            <button
+              className={styles.btnAcao}
+              title={modoNatal ? "Desativar Modo Natal" : "Ativar Modo Natal 🎄"}
+              onClick={() => setModoNatal((prev) => !prev)}
+              style={{
+                color: modoNatal ? "#7DD3FC" : undefined,
+                borderColor: modoNatal ? "rgba(125, 211, 252, 0.45)" : undefined,
+              }}
+            >
+              <Snowflake size={18} />
+            </button>
             <button
               className={styles.btnAcao}
               title="Configurações do Apolo"
@@ -599,7 +614,8 @@ export default function ChatInterface({ user, onLogout }: ChatInterfaceProps) {
 
         {/* Input Bar Flutuante */}
         <div className={styles.inputBarWrapper}>
-          <form onSubmit={handleEnviar} className={styles.inputFloatingCard}>
+          <form onSubmit={handleEnviar} className={styles.inputFloatingCard} style={{ position: "relative" }}>
+            {modoNatal && <SnowCap />}
             <input
               type="file"
               ref={fileInputRef}
